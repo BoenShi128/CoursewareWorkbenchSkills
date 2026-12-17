@@ -1,0 +1,12 @@
+<div class="shell study-layout"><aside class="rail"><p class="rail-rule">刷题工具</p><nav class="stack" aria-label="刷题工具"><button id="go-home" class="btn" type="button">练习设置</button><button id="go-history" class="btn" type="button">答题历史</button></nav></aside>
+<main id="main" tabindex="-1"><header class="mode-intro"><div class="mode-copy"><p class="eyebrow">离线刷题</p><h1 id="course-title"></h1><p>先做题，交卷后再看答案。想先熟悉题目，可以用背题。</p></div><div class="mode-aside"><span><b>本版学习记录</b><span id="quiz-stats"></span></span></div></header>
+<!-- BUILD:SAVE -->
+<section class="stack" data-view="quiz" aria-label="刷题">
+<div id="quiz-home" class="plate pad stack"><div class="section-heading"><h2>开始学习</h2><p id="bank-count"></p></div>
+<div class="actions quiz-setup"><label>章节 <select id="chapter"></select></label><label>随机题量 <input id="draw-count" type="number" min="1" value="5" inputmode="numeric"></label></div>
+<div class="actions"><button data-start="sequence" class="btn primary">顺序刷题</button><button data-start="random" class="btn">随机刷题</button><button data-start="memorize" class="btn">背题／浏览</button><button data-start="wrong" class="btn">错题重练</button><button data-start="saved" class="btn">我的收藏</button></div>
+<div id="resume-box" class="note" hidden><p id="resume-info"></p><button id="quiz-resume" class="btn">继续作答</button></div><p id="quiz-message" role="status" hidden></p>
+</div>
+<div id="question-view" class="plate pad stack" hidden></div><div id="history-view" class="plate pad stack" hidden></div>
+<dialog id="quiz-dialog" class="pad"><div class="stack"><h2 id="quiz-dialog-title"></h2><p id="quiz-dialog-text"></p><div class="actions"><button id="quiz-dialog-back" class="btn">返回检查</button><button id="quiz-dialog-ok" class="btn primary">确认交卷</button></div></div></dialog>
+</section><footer class="footer"><span>课件工坊 · 离线刷题</span><span>可离线打开</span></footer></main></div>

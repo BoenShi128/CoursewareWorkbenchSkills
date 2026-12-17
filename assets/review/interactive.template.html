@@ -1,0 +1,11 @@
+<!-- AI_INPUT: 写 work/review-interactive.json，经构建器写入外壳的 #page-data。
+     首页：title、reviewTasks[]。速成讲：chapters[]、knowledgePoints[]、formulas[]、visuals[]。
+     资料索引：sources[] 及章节、考点和公式上的 sourceRefs[]。
+     客观题、主观题：questions[]。主观题批改提示词的固定背景：reviewBackground。
+     AI_RENDER: review-interactive.js 按当前页面生成 #app。
+     章节讲解渲染到 #lesson-points，资料索引渲染到 #lesson-materials；
+     客观题和主观题分别由 quiz() 和 grade() 渲染。
+     浏览进度、用户作答和批改反馈来自运行时记录。 -->
+<main id="main" tabindex="-1"><div id="app"></div></main>
+<div id="live" class="sr" role="status"></div>
+<!-- BUILD:SAVE -->

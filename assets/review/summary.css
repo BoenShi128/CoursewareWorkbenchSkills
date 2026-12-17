@@ -1,0 +1,82 @@
+/* Layout for the approved review design. Colors and controls come from base.css. */
+html:has(body[data-mode="review"]) {scroll-padding-top:18px}
+.review-sheet {
+  display:grid;
+  grid-template-columns:minmax(180px,206px) minmax(0,1fr);
+  grid-template-areas:'index heading' 'index content';
+  align-items:start;
+  column-gap:26px;
+  row-gap:20px;
+  max-width:1260px;
+  margin-inline:auto;
+  padding:24px 24px 56px;
+}
+.review-heading {
+  grid-area:heading; min-width:0;
+  background:var(--dark); color:#fff; border-radius:var(--radius);
+  padding:clamp(20px,3vw,36px);
+}
+.review-heading p {color:var(--mint); font-size:13px; font-weight:700; margin:0 0 8px}
+.review-heading h1 {font-size:clamp(26px,3.6vw,44px); letter-spacing:0; line-height:1.2}
+.review-index {grid-area:index; min-width:0}
+.review-index h2 {font-size:13px; margin:0 0 8px; padding:9px 12px; color:var(--muted); border-bottom:1px solid var(--line); letter-spacing:0}
+.review-index nav ul {display:grid; gap:3px}
+.review-index nav a {display:flex; align-items:center; min-height:44px; padding:7px 11px; text-decoration:none; border-radius:8px; overflow-wrap:anywhere; line-height:1.45}
+.review-index nav a:hover {text-decoration:none; background:var(--tint)}
+.review-index nav [aria-current="location"] {background:var(--tint); box-shadow:inset 3px 0 var(--accent); font-weight:700}
+.review-index nav > div:not(:empty) {margin-top:8px}
+.review-index nav > div a {display:inline-flex; text-decoration:none}
+#review-content {grid-area:content; min-width:0; display:grid; gap:20px}
+.review-chapter {min-width:0; padding:clamp(14px,2.4vw,24px)}
+.review-chapter > .section-heading {margin:0; align-items:center; padding-bottom:12px; border-bottom:1px solid var(--line)}
+.review-chapter h2 {font-size:clamp(20px,2.5vw,28px); letter-spacing:0}
+.review-chapter > .section-heading .btn {font-size:13px; color:var(--accent)}
+.review-entry {min-width:0; padding:16px 0; border-bottom:1px solid var(--line)}
+.review-entry:last-child {border-bottom:0; padding-bottom:0}
+.review-entry > h3 {margin:0 0 6px; line-height:1.4; font-size:clamp(16px,2vw,19px)}
+.review-entry > .body-text {margin:0 0 8px; max-width:80ch}
+.review-entry > .note {margin:12px 0 4px}
+.review-entry > figure {margin-top:12px; margin-bottom:8px; min-width:0}
+.review-entry .formula-box {overflow:visible}
+.review-entry .formula-box > div:first-child {overflow-x:auto; overflow-wrap:anywhere; max-width:100%}
+.review-entry figure.stack {gap:6px; background:var(--paper); border-radius:8px; padding:12px}
+.review-entry figure.stack .diagram {margin:4px 0; width:min(100%,324px)}
+.review-entry figure.stack .diagram .signal {fill:var(--accent)}
+.review-entry figure.stack .diagram path {stroke:#a9b6d8}
+.review-entry figure.stack figcaption {padding:0; min-height:0}
+.review-sources {font-size:13px; color:var(--muted); overflow-wrap:anywhere}
+.review-sources > summary {width:max-content; max-width:100%; font-weight:650}
+.review-sources > ul {margin:0 0 6px; padding-inline-start:1.5em}
+@media (max-width:1100px) {
+  .review-sheet {grid-template-columns:minmax(0,1fr); grid-template-areas:'heading' 'index' 'content'; max-width:940px; row-gap:14px}
+  .review-index h2 {padding-inline:0}
+  .review-index nav ul {display:flex; flex-wrap:wrap; gap:0 5px}
+  .review-index nav li {min-width:0; max-width:100%}
+}
+@media (max-width:560px) {
+  .review-sheet {padding:14px 12px 40px}
+  .review-index nav a {padding-inline:8px}
+  .review-chapter > .section-heading {gap:8px}
+}
+
+/* The interactive edition has a study starting point; summary stays a reading page. */
+.review-sheet:has(.review-home:not([hidden]) ) {grid-template-areas:'heading heading' 'home home' 'index content'}
+.review-sheet:has(.review-home:not([hidden])) .review-heading{background:none;color:var(--ink);padding:4px 0 0}
+.review-sheet:has(.review-home:not([hidden])) .review-heading p{color:var(--accent)}
+.review-home{grid-area:home;display:grid;grid-template-columns:minmax(0,1.65fr) minmax(0,1fr);gap:18px;align-items:start}
+.review-home[hidden]{display:none}
+.home-main,.home-tools{min-width:0}
+.review-hero{padding:clamp(16px,3vw,30px);border-radius:var(--radius);color:#fff;background:linear-gradient(130deg,#172347,#30377c)}
+.review-hero h2,.home-tools h2,.home-progress h2{font-size:18px;margin:0}
+.home-tasks{list-style:none;padding:0;margin:10px 0 15px}
+.home-tasks li{display:flex;align-items:center;gap:10px;border-top:1px solid #ffffff33}
+.home-tasks .chapter-link{color:#fff;flex:1;padding-inline:8px}
+.home-tasks .chapter-link:hover{background:#ffffff24}
+.task-state{color:#e1e7ff;font-size:13px;white-space:nowrap}
+.review-hero .home-start{display:flex;background:white;color:#172347;width:100%;white-space:normal;overflow-wrap:anywhere}
+.review-hero a:focus-visible{outline:3px solid #fff;outline-offset:3px}
+.review-hero .home-start:hover{background:#e8edff}
+.home-progress progress{width:100%;accent-color:var(--accent)}
+.home-progress p,.home-tools p{font-size:14px;color:var(--muted);margin:5px 0 0}
+@media(max-width:1100px){.review-sheet:has(.review-home:not([hidden])){grid-template-areas:'heading' 'home' 'index' 'content'}}
+@media(max-width:680px){.review-home{grid-template-columns:minmax(0,1fr)}}

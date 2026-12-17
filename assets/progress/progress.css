@@ -1,0 +1,62 @@
+.progress-shell {
+  width: 100%;
+  max-width: 1160px;
+  margin: 0 auto;
+  padding: 0 24px 32px;
+}
+
+.job-overview {
+  display: grid;
+  grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+  align-items: start;
+  gap: 24px;
+}
+
+.job-current-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+}
+
+.progress-shell h2 { font-size: 19px; letter-spacing: 0; }
+.job-current-heading h2 { font-size: clamp(20px, 2.6vw, 26px); }
+.job-current #job-update { margin: 6px 0 14px; }
+.job-meter { display: grid; gap: 5px; color: var(--muted); font-size: 13px; font-weight: 650; }
+.job-meter progress {
+  display: block;
+  width: 100%;
+  height: 8px;
+  overflow: hidden;
+  border: none;
+  border-radius: 999px;
+  background: #ebedf6;
+  accent-color: #46478e;
+}
+.job-meter progress::-webkit-progress-bar { background: #ebedf6; }
+.job-meter progress::-webkit-progress-value { background: #46478e; border-radius: 999px; }
+.job-meter progress::-moz-progress-bar { background: #46478e; border-radius: 999px; }
+
+.job-connection {
+  min-width: 0;
+  padding-inline-start: 22px;
+  border-inline-start: 1px solid var(--line);
+}
+.job-connection #job-link { margin: 6px 0 8px; }
+.job-connection .btn { font-size: 13px; }
+
+.progress-shell .progress-grid { grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr); }
+.progress-shell #job-stages { gap: 8px; }
+.progress-shell .progress-item { padding: 11px 13px; }
+.progress-shell .progress-item h3 { font-size: 15px; }
+.progress-shell .progress-item p { margin: 4px 0 0; color: var(--muted); font-size: 13px; }
+.progress-shell .progress-item[aria-current="step"] { background: var(--tint); }
+.progress-shell #job-events .preview-note { padding-block: 3px; }
+.job-artifacts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin-top: 16px; }
+
+@media (max-width: 760px) {
+  .progress-shell { padding: 0 14px 24px; }
+  .job-overview, .progress-shell .progress-grid, .job-artifacts { grid-template-columns: minmax(0, 1fr); }
+  .job-overview { gap: 14px; }
+  .job-connection { padding: 12px 0 0; border-inline-start: 0; border-top: 1px solid var(--line); }
+}

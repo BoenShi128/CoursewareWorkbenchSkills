@@ -1,0 +1,11 @@
+<p id="storage-notice" class="note warn" role="status" hidden></p>
+<dialog id="save-dialog" class="pad"><div class="stack">
+  <div class="row-split"><h2>学习存档</h2><button type="button" class="btn" id="save-close">关闭</button></div>
+  <p>换设备时，把存档文字发给自己。另一台设备打开同一份网页，就能粘贴恢复。不用传文件。</p>
+  <div class="actions"><button class="btn primary" id="save-copy" type="button">复制学习存档</button><button class="btn" id="save-paste" type="button">粘贴恢复</button></div>
+  <div id="save-copy-area" hidden><label for="save-text">存档文字（包含你的学习进度）</label><textarea id="save-text" class="save-text" readonly spellcheck="false" rows="3"></textarea></div>
+  <div id="save-paste-area" hidden><label for="save-input">在这里粘贴存档文字</label><textarea id="save-input" class="save-text" spellcheck="false" rows="3"></textarea><button class="btn" id="save-check" type="button">检查存档</button></div>
+  <details><summary>旧 JSON 存档和文件备份</summary><div class="actions"><button class="btn" id="save-export" type="button">下载 JSON 备份</button><label for="save-import">导入旧存档</label><input id="save-import" type="file" accept=".json,application/json"></div></details>
+  <div id="save-message" role="status" hidden></div>
+  <div class="actions" id="save-confirmation" hidden><button type="button" class="btn" id="save-cancel">取消导入</button><button type="button" class="btn primary" id="save-confirm">确认替换进度</button></div>
+</div></dialog>

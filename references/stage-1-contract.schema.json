@@ -1,0 +1,1852 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "课件工坊阶段 1 · 数据结构候选",
+  "oneOf": [
+    {
+      "$ref": "#/$defs/course"
+    },
+    {
+      "$ref": "#/$defs/save"
+    },
+    {
+      "$ref": "#/$defs/run"
+    }
+  ],
+  "$defs": {
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9._-]{0,63}$"
+    },
+    "revision": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 2147483647
+    },
+    "origin": {
+      "enum": [
+        "teacher-material",
+        "user-provided",
+        "ai-authored",
+        "synthetic-test"
+      ]
+    },
+    "reviewStatus": {
+      "enum": [
+        "checked",
+        "needs-review"
+      ]
+    },
+    "stageStatus": {
+      "enum": [
+        "pending",
+        "running",
+        "waiting-input",
+        "passed",
+        "skipped",
+        "failed"
+      ]
+    },
+    "runStatus": {
+      "enum": [
+        "running",
+        "waiting-input",
+        "completed",
+        "incomplete",
+        "cancelled"
+      ]
+    },
+    "previewKind": {
+      "enum": [
+        "image",
+        "chart",
+        "table",
+        "text",
+        "section",
+        "pdf"
+      ]
+    },
+    "timestamp": {
+      "type": "string",
+      "format": "date-time",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d{1,6})?(?:Z|[+-]\\d{2}:\\d{2})$"
+    },
+    "path": {
+      "type": "string",
+      "maxLength": 220,
+      "pattern": "^(?:previews|outputs)/[a-z0-9_-][a-z0-9_.-]{0,170}\\.(?:html|svg|png|webp|jpg|pdf|docx|csv|json|zip|md)$"
+    },
+    "sourceRef": {
+      "type": "object",
+      "properties": {
+        "sourceId": {
+          "$ref": "#/$defs/id"
+        },
+        "kind": {
+          "enum": [
+            "pdf-page",
+            "section",
+            "paragraph",
+            "item",
+            "slide"
+          ]
+        },
+        "value": {
+          "oneOf": [
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 120
+            },
+            {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100000
+            }
+          ]
+        },
+        "excerpt": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 300
+        }
+      },
+      "required": [
+        "sourceId",
+        "kind",
+        "value"
+      ],
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "enum": [
+                  "pdf-page",
+                  "slide"
+                ]
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "value": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 100000
+              }
+            }
+          }
+        }
+      ]
+    },
+    "source": {
+      "type": "object",
+      "properties": {
+        "sourceId": {
+          "$ref": "#/$defs/id"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160
+        },
+        "type": {
+          "enum": [
+            "text",
+            "pdf",
+            "docx",
+            "csv",
+            "slides",
+            "synthetic"
+          ]
+        },
+        "pageCount": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100000
+        }
+      },
+      "required": [
+        "sourceId",
+        "title",
+        "type"
+      ],
+      "additionalProperties": false
+    },
+    "chapter": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "sourceRefs": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/sourceRef"
+          },
+          "minItems": 1,
+          "maxItems": 30
+        }
+      },
+      "required": [
+        "id",
+        "title"
+      ],
+      "additionalProperties": false
+    },
+    "formula": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "latex": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 800
+        },
+        "plainText": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 800
+        },
+        "symbols": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "symbol": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 40
+              },
+              "definition": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 150
+              },
+              "unit": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 35
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            },
+            "required": [
+              "symbol",
+              "definition",
+              "unit"
+            ],
+            "additionalProperties": false
+          },
+          "minItems": 0,
+          "maxItems": 32
+        },
+        "conditions": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 280
+          },
+          "minItems": 0,
+          "maxItems": 12
+        },
+        "sourceRefs": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/sourceRef"
+          },
+          "minItems": 1,
+          "maxItems": 8
+        },
+        "reviewStatus": {
+          "$ref": "#/$defs/reviewStatus"
+        }
+      },
+      "required": [
+        "id",
+        "latex",
+        "plainText",
+        "symbols",
+        "conditions",
+        "sourceRefs",
+        "reviewStatus"
+      ],
+      "additionalProperties": false
+    },
+    "knowledge": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "chapterId": {
+          "$ref": "#/$defs/id"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "body": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 8000
+        },
+        "origin": {
+          "$ref": "#/$defs/origin"
+        },
+        "reviewStatus": {
+          "$ref": "#/$defs/reviewStatus"
+        },
+        "sourceRefs": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/sourceRef"
+          },
+          "minItems": 1,
+          "maxItems": 8
+        },
+        "formulaIds": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/id"
+          },
+          "minItems": 0,
+          "maxItems": 12,
+          "uniqueItems": true
+        },
+        "commonConfusion": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 500
+        },
+        "presentation": {
+          "enum": [
+            "prose",
+            "card"
+          ]
+        },
+        "table": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "headers",
+            "rows"
+          ],
+          "properties": {
+            "headers": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 80
+              },
+              "minItems": 2,
+              "maxItems": 8
+            },
+            "rows": {
+              "type": "array",
+              "items": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 280
+                },
+                "minItems": 2,
+                "maxItems": 8
+              },
+              "minItems": 1,
+              "maxItems": 30
+            }
+          }
+        }
+      },
+      "required": [
+        "id",
+        "chapterId",
+        "title",
+        "body",
+        "origin",
+        "reviewStatus",
+        "sourceRefs",
+        "formulaIds"
+      ],
+      "additionalProperties": false
+    },
+    "step": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "revision": {
+          "$ref": "#/$defs/revision"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "action": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1200
+        },
+        "observe": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 800
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "record": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 800
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "screenshot": {
+          "enum": [
+            "not-needed",
+            "suggested",
+            "source-required"
+          ]
+        },
+        "reviewStatus": {
+          "$ref": "#/$defs/reviewStatus"
+        },
+        "sourceRefs": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/sourceRef"
+          },
+          "minItems": 1,
+          "maxItems": 8
+        },
+        "needsConfirmation": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 300
+          },
+          "minItems": 0,
+          "maxItems": 8
+        },
+        "knowledgeIds": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/id"
+          },
+          "minItems": 0,
+          "maxItems": 12,
+          "uniqueItems": true
+        }
+      },
+      "required": [
+        "id",
+        "revision",
+        "title",
+        "action",
+        "observe",
+        "record",
+        "screenshot",
+        "reviewStatus",
+        "sourceRefs",
+        "needsConfirmation",
+        "knowledgeIds"
+      ],
+      "additionalProperties": false
+    },
+    "experiment": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "goal": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1200
+        },
+        "preparation": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 240
+          },
+          "minItems": 0,
+          "maxItems": 36
+        },
+        "steps": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/step"
+          },
+          "minItems": 1,
+          "maxItems": 60
+        },
+        "sourceRefs": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/sourceRef"
+          },
+          "minItems": 1,
+          "maxItems": 8
+        },
+        "origin": {
+          "$ref": "#/$defs/origin"
+        },
+        "reviewStatus": {
+          "$ref": "#/$defs/reviewStatus"
+        },
+        "recordColumns": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "$ref": "#/$defs/id"
+              },
+              "label": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 90
+              },
+              "unit": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 35
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            },
+            "required": [
+              "id",
+              "label",
+              "unit"
+            ],
+            "additionalProperties": false
+          },
+          "minItems": 1,
+          "maxItems": 24
+        }
+      },
+      "required": [
+        "id",
+        "title",
+        "goal",
+        "preparation",
+        "steps",
+        "sourceRefs",
+        "origin",
+        "reviewStatus"
+      ],
+      "additionalProperties": false
+    },
+    "option": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "text": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 700
+        }
+      },
+      "required": [
+        "id",
+        "text"
+      ],
+      "additionalProperties": false
+    },
+    "answer": {
+      "type": "object",
+      "properties": {
+        "optionIds": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/id"
+          },
+          "minItems": 1,
+          "maxItems": 12,
+          "uniqueItems": true
+        },
+        "boolean": {
+          "type": "boolean"
+        }
+      },
+      "required": [],
+      "additionalProperties": false,
+      "oneOf": [
+        {
+          "required": [
+            "optionIds"
+          ]
+        },
+        {
+          "required": [
+            "boolean"
+          ]
+        }
+      ]
+    },
+    "question": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "revision": {
+          "$ref": "#/$defs/revision"
+        },
+        "type": {
+          "enum": [
+            "single",
+            "multiple",
+            "true-false",
+            "subjective"
+          ]
+        },
+        "chapterId": {
+          "$ref": "#/$defs/id"
+        },
+        "prompt": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 3200
+        },
+        "origin": {
+          "$ref": "#/$defs/origin"
+        },
+        "reviewStatus": {
+          "$ref": "#/$defs/reviewStatus"
+        },
+        "answerStatus": {
+          "enum": [
+            "verified",
+            "missing",
+            "conflict",
+            "reference-only",
+            "needs-review"
+          ]
+        },
+        "sourceRefs": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/sourceRef"
+          },
+          "minItems": 1,
+          "maxItems": 8
+        },
+        "knowledgeIds": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/id"
+          },
+          "minItems": 0,
+          "maxItems": 12,
+          "uniqueItems": true
+        },
+        "stepIds": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/id"
+          },
+          "minItems": 0,
+          "maxItems": 12,
+          "uniqueItems": true
+        },
+        "options": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/option"
+          },
+          "minItems": 2,
+          "maxItems": 12
+        },
+        "answer": {
+          "$ref": "#/$defs/answer"
+        },
+        "referenceText": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4000
+        },
+        "explanation": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4000
+        },
+        "subjectiveType": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40
+        },
+        "requirement": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1200
+        }
+      },
+      "required": [
+        "id",
+        "revision",
+        "type",
+        "chapterId",
+        "prompt",
+        "origin",
+        "reviewStatus",
+        "answerStatus",
+        "sourceRefs",
+        "knowledgeIds",
+        "stepIds"
+      ],
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "enum": [
+                  "single",
+                  "multiple"
+                ]
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "options"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "enum": [
+                  "true-false",
+                  "subjective"
+                ]
+              }
+            }
+          },
+          "then": {
+            "not": {
+              "required": [
+                "options"
+              ]
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "answerStatus": {
+                "const": "verified"
+              }
+            },
+            "required": [
+              "answerStatus"
+            ]
+          },
+          "then": {
+            "required": [
+              "answer"
+            ],
+            "properties": {
+              "reviewStatus": {
+                "const": "checked"
+              },
+              "type": {
+                "enum": [
+                  "single",
+                  "multiple",
+                  "true-false"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "answerStatus": {
+                "enum": [
+                  "missing",
+                  "conflict",
+                  "reference-only",
+                  "needs-review"
+                ]
+              }
+            }
+          },
+          "then": {
+            "not": {
+              "required": [
+                "answer"
+              ]
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "single"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "properties": {
+              "answer": {
+                "required": [
+                  "optionIds"
+                ],
+                "properties": {
+                  "optionIds": {
+                    "maxItems": 1
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "multiple"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "properties": {
+              "answer": {
+                "required": [
+                  "optionIds"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "true-false"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "properties": {
+              "answer": {
+                "required": [
+                  "boolean"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "answerStatus": {
+                "const": "reference-only"
+              }
+            },
+            "required": [
+              "answerStatus"
+            ]
+          },
+          "then": {
+            "required": [
+              "referenceText"
+            ]
+          }
+        }
+      ]
+    },
+    "permission": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "const": "ai-questions"
+        },
+        "confirmedAt": {
+          "$ref": "#/$defs/timestamp"
+        },
+        "scope": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 180
+        }
+      },
+      "required": [
+        "type",
+        "confirmedAt",
+        "scope"
+      ],
+      "additionalProperties": false
+    },
+    "course": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "const": "course"
+        },
+        "schemaVersion": {
+          "const": 1
+        },
+        "courseId": {
+          "$ref": "#/$defs/id"
+        },
+        "contentVersion": {
+          "$ref": "#/$defs/revision"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160
+        },
+        "locale": {
+          "const": "zh-CN"
+        },
+        "sources": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/source"
+          },
+          "minItems": 1,
+          "maxItems": 200
+        },
+        "chapters": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/chapter"
+          },
+          "minItems": 1,
+          "maxItems": 180
+        },
+        "formulas": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/formula"
+          },
+          "minItems": 0,
+          "maxItems": 1000
+        },
+        "knowledgePoints": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/knowledge"
+          },
+          "minItems": 0,
+          "maxItems": 1600
+        },
+        "experiments": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/experiment"
+          },
+          "minItems": 0,
+          "maxItems": 60
+        },
+        "questions": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/question"
+          },
+          "minItems": 0,
+          "maxItems": 4000
+        },
+        "permissions": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/permission"
+          },
+          "minItems": 0,
+          "maxItems": 1
+        },
+        "mode": {
+          "$ref": "#/$defs/mode"
+        },
+        "reviewDepth": {
+          "enum": [
+            "summary",
+            "interactive"
+          ]
+        },
+        "reviewBackground": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2000
+        }
+      },
+      "required": [
+        "kind",
+        "schemaVersion",
+        "courseId",
+        "contentVersion",
+        "title",
+        "locale",
+        "mode",
+        "sources",
+        "chapters",
+        "formulas",
+        "knowledgePoints",
+        "experiments",
+        "questions"
+      ],
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "questions": {
+                "contains": {
+                  "properties": {
+                    "origin": {
+                      "const": "ai-authored"
+                    }
+                  },
+                  "required": [
+                    "origin"
+                  ]
+                }
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "permissions"
+            ],
+            "properties": {
+              "permissions": {
+                "minItems": 1
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "mode": {
+                "const": "lab"
+              }
+            },
+            "required": [
+              "mode"
+            ]
+          },
+          "then": {
+            "not": {
+              "required": [
+                "reviewDepth"
+              ]
+            },
+            "properties": {
+              "experiments": {
+                "minItems": 1,
+                "items": {
+                  "properties": {
+                    "steps": {
+                      "items": {
+                        "properties": {
+                          "knowledgeIds": {
+                            "maxItems": 0
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              },
+              "questions": {
+                "maxItems": 0
+              },
+              "knowledgePoints": {
+                "maxItems": 0
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "mode": {
+                "const": "review"
+              }
+            },
+            "required": [
+              "mode"
+            ]
+          },
+          "then": {
+            "required": [
+              "reviewDepth"
+            ],
+            "properties": {
+              "knowledgePoints": {
+                "minItems": 1
+              },
+              "experiments": {
+                "maxItems": 0
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "mode": {
+                "const": "quiz"
+              }
+            },
+            "required": [
+              "mode"
+            ]
+          },
+          "then": {
+            "not": {
+              "required": [
+                "reviewDepth"
+              ]
+            },
+            "properties": {
+              "questions": {
+                "minItems": 1,
+                "items": {
+                  "properties": {
+                    "knowledgeIds": {
+                      "maxItems": 0
+                    },
+                    "stepIds": {
+                      "maxItems": 0
+                    }
+                  }
+                }
+              },
+              "experiments": {
+                "maxItems": 0
+              },
+              "knowledgePoints": {
+                "maxItems": 0
+              },
+              "formulas": {
+                "maxItems": 0
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "mode": {
+                "const": "review"
+              },
+              "reviewDepth": {
+                "const": "summary"
+              }
+            },
+            "required": [
+              "mode",
+              "reviewDepth"
+            ]
+          },
+          "then": {
+            "properties": {
+              "questions": {
+                "maxItems": 0
+              },
+              "reviewBackground": false
+            }
+          }
+        }
+      ]
+    },
+    "resume": {
+      "type": "object",
+      "properties": {
+        "targetId": {
+          "$ref": "#/$defs/id"
+        },
+        "chapterId": {
+          "$ref": "#/$defs/id"
+        },
+        "reviewView": {
+          "enum": [
+            "quick",
+            "interactive"
+          ]
+        }
+      },
+      "required": [],
+      "additionalProperties": false
+    },
+    "stepDone": {
+      "type": "object",
+      "properties": {
+        "stepId": {
+          "$ref": "#/$defs/id"
+        },
+        "revision": {
+          "$ref": "#/$defs/revision"
+        },
+        "completedAt": {
+          "$ref": "#/$defs/timestamp"
+        }
+      },
+      "required": [
+        "stepId",
+        "revision",
+        "completedAt"
+      ],
+      "additionalProperties": false
+    },
+    "attempt": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "questionId": {
+          "$ref": "#/$defs/id"
+        },
+        "revision": {
+          "$ref": "#/$defs/revision"
+        },
+        "submittedAt": {
+          "$ref": "#/$defs/timestamp"
+        },
+        "state": {
+          "enum": [
+            "correct",
+            "incorrect",
+            "self-reviewed"
+          ]
+        },
+        "response": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/answer"
+            },
+            {
+              "type": "object",
+              "properties": {
+                "selfReview": {
+                  "enum": [
+                    "review-again",
+                    "understood"
+                  ]
+                }
+              },
+              "required": [
+                "selfReview"
+              ],
+              "additionalProperties": false
+            }
+          ]
+        }
+      },
+      "required": [
+        "id",
+        "questionId",
+        "revision",
+        "submittedAt",
+        "state",
+        "response"
+      ],
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "state": {
+                "const": "self-reviewed"
+              }
+            },
+            "required": [
+              "state"
+            ]
+          },
+          "then": {
+            "properties": {
+              "response": {
+                "required": [
+                  "selfReview"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "state": {
+                "enum": [
+                  "correct",
+                  "incorrect"
+                ]
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "response": {
+                "not": {
+                  "required": [
+                    "selfReview"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "save": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "const": "learning-save"
+        },
+        "schemaVersion": {
+          "const": 1
+        },
+        "courseId": {
+          "$ref": "#/$defs/id"
+        },
+        "contentVersion": {
+          "$ref": "#/$defs/revision"
+        },
+        "exportedAt": {
+          "$ref": "#/$defs/timestamp"
+        },
+        "resume": {
+          "$ref": "#/$defs/resume"
+        },
+        "completedSteps": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/stepDone"
+          },
+          "minItems": 0,
+          "maxItems": 4000
+        },
+        "attempts": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/attempt"
+          },
+          "minItems": 0,
+          "maxItems": 20000
+        },
+        "favoriteQuestionIds": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/id"
+          },
+          "minItems": 0,
+          "maxItems": 4000,
+          "uniqueItems": true
+        },
+        "mode": {
+          "$ref": "#/$defs/mode"
+        }
+      },
+      "required": [
+        "kind",
+        "schemaVersion",
+        "courseId",
+        "mode",
+        "contentVersion",
+        "exportedAt",
+        "resume",
+        "completedSteps",
+        "attempts",
+        "favoriteQuestionIds"
+      ],
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "mode": {
+                "const": "lab"
+              }
+            },
+            "required": [
+              "mode"
+            ]
+          },
+          "then": {
+            "properties": {
+              "attempts": {
+                "maxItems": 0
+              },
+              "favoriteQuestionIds": {
+                "maxItems": 0
+              },
+              "resume": {
+                "not": {
+                  "required": [
+                    "reviewView"
+                  ]
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "mode": {
+                "const": "review"
+              }
+            },
+            "required": [
+              "mode"
+            ]
+          },
+          "then": {
+            "properties": {
+              "completedSteps": {
+                "maxItems": 0
+              },
+              "attempts": {
+                "maxItems": 0
+              },
+              "favoriteQuestionIds": {
+                "maxItems": 0
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "mode": {
+                "const": "quiz"
+              }
+            },
+            "required": [
+              "mode"
+            ]
+          },
+          "then": {
+            "properties": {
+              "completedSteps": {
+                "maxItems": 0
+              },
+              "resume": {
+                "not": {
+                  "required": [
+                    "reviewView"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "stage": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "dependsOn": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/id"
+          },
+          "minItems": 0,
+          "maxItems": 50,
+          "uniqueItems": true
+        },
+        "status": {
+          "$ref": "#/$defs/stageStatus"
+        },
+        "required": {
+          "type": "boolean"
+        },
+        "goal": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 700
+        },
+        "summary": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1200
+        }
+      },
+      "required": [
+        "id",
+        "title",
+        "dependsOn",
+        "status",
+        "required",
+        "goal"
+      ],
+      "additionalProperties": false
+    },
+    "event": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "at": {
+          "$ref": "#/$defs/timestamp"
+        },
+        "stageId": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/id"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "text": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 600
+        }
+      },
+      "required": [
+        "id",
+        "at",
+        "stageId",
+        "text"
+      ],
+      "additionalProperties": false
+    },
+    "needed": {
+      "type": "object",
+      "properties": {
+        "stageId": {
+          "$ref": "#/$defs/id"
+        },
+        "message": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 700
+        }
+      },
+      "required": [
+        "stageId",
+        "message"
+      ],
+      "additionalProperties": false
+    },
+    "preview": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "stageId": {
+          "$ref": "#/$defs/id"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 130
+        },
+        "kind": {
+          "$ref": "#/$defs/previewKind"
+        },
+        "at": {
+          "$ref": "#/$defs/timestamp"
+        },
+        "summary": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1200
+        },
+        "state": {
+          "enum": [
+            "draft",
+            "stale"
+          ]
+        },
+        "path": {
+          "$ref": "#/$defs/path"
+        },
+        "alt": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 500
+        }
+      },
+      "required": [
+        "id",
+        "stageId",
+        "title",
+        "kind",
+        "at",
+        "summary",
+        "state"
+      ],
+      "additionalProperties": false
+    },
+    "artifact": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "stageId": {
+          "$ref": "#/$defs/id"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 130
+        },
+        "checkedAt": {
+          "$ref": "#/$defs/timestamp"
+        },
+        "path": {
+          "$ref": "#/$defs/path"
+        }
+      },
+      "required": [
+        "id",
+        "stageId",
+        "title",
+        "checkedAt",
+        "path"
+      ],
+      "additionalProperties": false
+    },
+    "run": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "const": "run-status"
+        },
+        "schemaVersion": {
+          "const": 1
+        },
+        "runId": {
+          "$ref": "#/$defs/id"
+        },
+        "revision": {
+          "$ref": "#/$defs/revision"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160
+        },
+        "timeZone": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "createdAt": {
+          "$ref": "#/$defs/timestamp"
+        },
+        "updatedAt": {
+          "$ref": "#/$defs/timestamp"
+        },
+        "status": {
+          "$ref": "#/$defs/runStatus"
+        },
+        "currentStageId": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/id"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "stages": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/stage"
+          },
+          "minItems": 1,
+          "maxItems": 60
+        },
+        "events": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/event"
+          },
+          "minItems": 0,
+          "maxItems": 300
+        },
+        "neededInput": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/needed"
+          },
+          "minItems": 0,
+          "maxItems": 30
+        },
+        "previews": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/preview"
+          },
+          "minItems": 0,
+          "maxItems": 120
+        },
+        "outputs": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/artifact"
+          },
+          "minItems": 0,
+          "maxItems": 60
+        },
+        "requestedModes": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "lab",
+              "review",
+              "quiz",
+              "report"
+            ]
+          },
+          "minItems": 1,
+          "maxItems": 4,
+          "uniqueItems": true
+        }
+      },
+      "required": [
+        "kind",
+        "schemaVersion",
+        "runId",
+        "revision",
+        "title",
+        "timeZone",
+        "createdAt",
+        "updatedAt",
+        "status",
+        "currentStageId",
+        "stages",
+        "events",
+        "neededInput",
+        "previews",
+        "outputs",
+        "requestedModes"
+      ],
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "const": "completed"
+              }
+            },
+            "required": [
+              "status"
+            ]
+          },
+          "then": {
+            "properties": {
+              "currentStageId": {
+                "type": "null"
+              },
+              "neededInput": {
+                "maxItems": 0
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "const": "waiting-input"
+              }
+            },
+            "required": [
+              "status"
+            ]
+          },
+          "then": {
+            "properties": {
+              "neededInput": {
+                "minItems": 1
+              }
+            }
+          }
+        }
+      ]
+    },
+    "mode": {
+      "enum": [
+        "lab",
+        "review",
+        "quiz"
+      ]
+    }
+  }
+}

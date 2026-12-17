@@ -1,0 +1,443 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+  <title>生成需求 · 课件工坊</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #20243b;
+      --muted: #575f77;
+      --brand: #353679;
+      --line: #dfe2eb;
+      --tint: #eeedf9;
+      --paper: #fff;
+      font: 16px/1.55 "Microsoft YaHei UI", "PingFang SC", system-ui, sans-serif;
+      color: var(--ink);
+      background: #f2f4f8;
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    body { margin: 0; }
+    input, select, button, textarea { font: inherit; color: inherit; }
+    button, input:is([type=checkbox], [type=radio]), select { cursor: pointer; }
+    :focus-visible { outline: 3px solid #666acb; outline-offset: 3px; }
+    h2, legend, p { margin: 0; }
+    h2, legend { font-size: 1.04rem; font-weight: 750; }
+    .layout {
+      max-width: 1180px; margin-inline: auto; padding: 0 clamp(12px, 3vw, 24px) 42px;
+      display: grid; grid-template-columns: minmax(0, 1.32fr) minmax(0, 1fr); gap: 18px; align-items: start;
+    }
+    .panel {
+      min-width: 0; padding: clamp(15px, 3vw, 22px); background: var(--paper);
+      border: 1px solid var(--line); border-radius: 12px; box-shadow: 0 8px 24px #2c31500d;
+    }
+    fieldset { min-width: 0; border: 0; margin: 0; padding: 0; }
+    legend { padding: 0; margin-bottom: 10px; }
+    input:is([type=checkbox], [type=radio]) {
+      width: 18px; height: 18px; flex: none; margin: 0; accent-color: var(--brand);
+    }
+    input:is([type=text], [type=number]), select, textarea {
+      min-width: 0; width: 100%; min-height: 44px; border: 1px solid #cdd1e0;
+      background: var(--paper); border-radius: 8px; padding: 8px 11px;
+    }
+    .choices, .fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+    .purpose .choices { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .fields { margin-top: 15px; }
+    .source-field { margin-top: 12px; }
+    .choice {
+      display: flex; align-items: center; gap: 9px; min-height: 60px;
+      padding: 10px 12px; border: 1px solid var(--line); border-radius: 9px; cursor: pointer;
+    }
+    .choice:hover, .choice:has(:checked) { border-color: #a9a7d2; background: var(--tint); }
+    .choice strong, .choice small { display: block; }
+    .choice small, .muted { color: var(--muted); font-size: .88rem; }
+    .field { display: grid; gap: 4px; align-content: start; font-size: .93rem; }
+    .form-section { border-top: 1px solid var(--line); margin-top: 17px; padding-top: 15px; }
+    .form-section h2 { margin-bottom: 9px; }
+    .modules { display: grid; gap: 8px; }
+    .module { border: 1px solid var(--line); border-radius: 9px; overflow: hidden; }
+    .module > .choice { min-height: 45px; border: 0; border-radius: 0; }
+    .module-options { padding: 10px 12px 12px; border-top: 1px solid var(--line); }
+    #report-options .fields { margin-top: 0; }
+    #report-options > .field { margin-top: 10px; }
+    #report-requirements { min-height: 82px; resize: vertical; }
+    .inline { display: inline-flex; min-height: 38px; gap: 7px; align-items: center; cursor: pointer; }
+    .source-note { margin: 7px 0 0; }
+    .supplements { margin-top: 17px; border-top: 1px solid var(--line); padding-top: 14px; }
+    .supplements h2 { margin-bottom: 0; }
+    .supplement-hint { margin: 4px 0 12px; }
+    .supplement { padding: 0 10px 10px; margin-top: 8px; }
+    .supplement legend { margin: 0 0 3px; padding: 0 4px; font-size: .95rem; }
+    .supplement-options { display: flex; flex-wrap: wrap; gap: 6px; }
+    .supplement-options .choice { min-height: 44px; padding: 7px 9px; font-size: .87rem; }
+    .preview { position: sticky; top: 16px; }
+    .preview h2 { margin-bottom: 10px; }
+    .preview textarea { display: block; height: 345px; resize: vertical; background: #f9f9fc; font-size: .91rem; }
+    .copy { width: 100%; margin-top: 12px; padding: 10px 14px; min-height: 44px; border: 0; border-radius: 8px; background: var(--brand); color: white; font-weight: 700; }
+    .copy:hover:not(:disabled) { background: #292b66; }
+    .copy:disabled { background: #e0e0ed; color: #535470; cursor: default; }
+    .feedback { margin-top: 8px; min-height: 1.45em; }
+    .attachments { border-top: 1px solid var(--line); margin-top: 12px; padding-top: 10px; font-size: .9rem; overflow-wrap: anywhere; }
+    @media (max-width: 760px) {
+      .layout { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+      .preview { position: static; }
+      .preview textarea { height: 250px; }
+    }
+    @media (max-width: 420px) {
+      .fields { grid-template-columns: minmax(0, 1fr); }
+      .choice { padding-inline: 8px; }
+      .purpose small { display: none; }
+    }
+    /* BUILD:THEME */
+  </style>
+</head>
+<body>
+  <header class="workbench-topbar"><div class="workbench-topbar-inner"><!-- BUILD:BRAND --><!-- BUILD:NAV --></div></header>
+  <main id="main">
+    <div class="workbench-banner-frame">
+      <section class="workbench-banner"><div class="workbench-banner-copy">
+        <h1 class="workbench-banner-title">生成需求</h1>
+        <p class="workbench-banner-description">配置你想生成的内容，再把提示词和课程资料一起发给 AI。</p>
+      </div></section>
+    </div>
+    <div class="layout">
+      <!-- AI_RENDER: 字段由下方 #request-data 预填，applyPrefill() 负责赋值。 -->
+      <form id="request-form" class="panel" autocomplete="off">
+        <fieldset class="purpose">
+          <legend>生成用途</legend>
+          <div class="choices">
+            <label class="choice"><input type="radio" name="purpose" value="review"><span><strong>互动复习</strong><small>章节讲解和练习</small></span></label>
+            <label class="choice"><input type="radio" name="purpose" value="lab"><span><strong>实验指导</strong><small>实验步骤和结果记录</small></span></label>
+            <label class="choice"><input type="radio" name="purpose" value="report"><span><strong>实验报告</strong><small>根据结果和附件生成</small></span></label>
+          </div>
+        </fieldset>
+        <div class="fields">
+          <label class="field">课程或实验名称 <input id="course" type="text" maxlength="160" placeholder="可选，由 AI 从资料确认"></label>
+          <label class="field">处理范围 <input id="scope" type="text" maxlength="300" placeholder="默认全部资料，可填章节或实验编号"></label>
+        </div>
+
+        <section id="review-options" class="form-section" aria-labelledby="review-heading" hidden>
+          <h2 id="review-heading">复习内容</h2>
+          <div class="modules">
+            <div class="module">
+              <label class="choice"><input id="lecture" type="checkbox" checked aria-controls="lecture-options"><strong>速成讲</strong></label>
+              <div id="lecture-options" class="module-options">
+                <label class="field">讲解深度
+                  <select id="depth"><option value="chapter">逐章讲解</option><option value="summary">考前速览</option></select>
+                </label>
+              </div>
+            </div>
+          </div>
+          <label id="source-field" class="field source-field">老师有提供复习题吗？
+            <select id="source" aria-describedby="original-note">
+              <option value="yes">有，全部录入练习</option>
+              <option value="exclude">有，不录入练习</option>
+              <option value="unknown" selected>不确定</option>
+              <option value="no">没有</option>
+            </select>
+          </label>
+          <p class="muted source-note" id="original-note">先核对附件。找到老师原题后，默认把范围内的题全部录入练习。</p>
+          <div class="supplements" aria-labelledby="supplement-heading">
+            <h2 id="supplement-heading">AI 补充练习</h2>
+            <p class="muted source-note supplement-hint">按课件重点和已录入练习的覆盖情况确定题量。选择补题即表示同意本次 AI 自编，题目会单独标明题源。</p>
+            <fieldset class="module supplement">
+              <legend>客观题</legend>
+              <div class="supplement-options">
+                <label class="choice"><input type="radio" name="objective-ai" value="none" checked><span>不补充</span></label>
+                <label class="choice"><input type="radio" name="objective-ai" value="gaps"><span>补齐重点考点</span></label>
+                <label class="choice"><input type="radio" name="objective-ai" value="variants"><span>补齐重点并增加变式</span></label>
+              </div>
+            </fieldset>
+            <fieldset class="module supplement">
+              <legend>主观题</legend>
+              <div class="supplement-options">
+                <label class="choice"><input type="radio" name="subjective-ai" value="none" checked><span>不补充</span></label>
+                <label class="choice"><input type="radio" name="subjective-ai" value="gaps"><span>补齐重点考点</span></label>
+                <label class="choice"><input type="radio" name="subjective-ai" value="variants"><span>补齐重点并增加变式</span></label>
+              </div>
+            </fieldset>
+          </div>
+        </section>
+
+        <section id="lab-options" class="form-section" aria-labelledby="lab-heading" hidden>
+          <h2 id="lab-heading">实验指导设置</h2>
+          <label class="field">打开时的浏览方式
+            <select id="lab-view"><option value="guided">逐步指导</option><option value="overview">全部步骤</option></select>
+          </label>
+          <label class="inline"><input id="lab-record" type="checkbox" checked>记录每步结果及附件，并导出实验报告材料 ZIP</label>
+        </section>
+        <section id="report-options" class="form-section" aria-labelledby="report-heading" hidden>
+          <h2 id="report-heading">实验报告设置</h2>
+          <div class="fields">
+            <label class="field">报告版式
+              <select id="report-preset">
+                <option value="">请选择版式</option>
+                <option value="A">成都大学课程报告（Word）</option>
+                <option value="B">科研风格（LaTeX + PDF）</option>
+              </select>
+            </label>
+            <label class="field" id="report-columns-field" hidden>正文排版
+              <select id="report-columns"><option value="2">双栏</option><option value="1">单栏</option></select>
+            </label>
+          </div>
+          <label class="field" id="report-venue-field" hidden>指定期刊（可选）
+            <input id="report-venue" type="text" maxlength="120" placeholder="填了期刊名后按该刊格式排版">
+          </label>
+          <label class="field">老师要求或报告重点（可选）
+            <textarea id="report-requirements" maxlength="800" placeholder="例如只写实验二，附原始数据表，说明误差来源"></textarea>
+          </label>
+        </section>
+      </form>
+
+      <section class="panel preview" aria-labelledby="preview-heading">
+        <h2 id="preview-heading"><label for="prompt">提示词预览</label></h2>
+        <!-- AI_RENDER: buildPrompt() 根据当前表单选择生成提示词。 -->
+        <textarea id="prompt" readonly spellcheck="false" placeholder="选择生成用途后，这里会显示提示词。"></textarea>
+        <button id="copy" class="copy" type="button" disabled>复制提示词</button>
+        <p id="feedback" class="feedback muted" role="status">请选择生成用途。</p>
+        <p id="attachments" class="attachments" hidden></p>
+      </section>
+    </div>
+    <noscript>请在启用 JavaScript 的浏览器中打开，才能生成提示词。</noscript>
+  </main>
+
+  <!-- AI_INPUT: 写预填 JSON，经 buildRequest() 进入 #request-data。
+       通用字段：purpose、course、scope。
+       复习字段：lecture、depth、source。实验字段：lab-view、lab-record。
+       报告字段：reportPreset、reportColumns、reportVenue、reportRequirements。
+       AI 补题授权来自用户现场选择，预填 JSON 不提供授权字段。
+       构建：node scripts/task.cjs request <输出.html> [预填.json] -->
+  <!-- BUILD:DATA --><script type="application/json" id="request-data">{}</script><!-- /BUILD:DATA -->
+  <script>
+    'use strict';
+    const byId = id => document.getElementById(id);
+    const form = byId('request-form');
+    const preview = byId('prompt');
+    const copyButton = byId('copy');
+    const feedback = byId('feedback');
+    const attachments = byId('attachments');
+    const purposeShortcuts = document.querySelectorAll('[data-request-purpose]');
+    const taskLabels = {review: '互动复习网页', lab: '实验指导网页', report: '实验报告'};
+    const questionKinds = {
+      objective: {name: '客观题', focus: '概念辨析、适用条件和易混判断'},
+      subjective: {name: '主观题', focus: '解释、推导、计算过程和综合应用'}
+    };
+    const supplementLabels = {none: '不补充', gaps: '补齐重点考点', variants: '补齐重点并增加变式'};
+    const originalPolicy = {
+      yes: {
+        include: true,
+        note: '范围内的老师原题全部录入练习。'
+      },
+      exclude: {
+        include: false,
+        note: '老师原题不录入练习。AI 自编题由下方选项单独决定。'
+      },
+      unknown: {
+        include: true,
+        note: '先核对附件。找到老师原题后，默认把范围内的题全部录入练习。'
+      },
+      no: {
+        include: false,
+        note: '本次没有老师原题。可在下方选择 AI 补充练习。'
+      }
+    };
+    const attachmentTips = {
+      review: '请随提示词附上课件、复习范围说明和已有题目及答案。',
+      lab: '请随提示词附上实验指导书、相关参考图、代码或数据模板。',
+      report: '请把实验指导页导出的「实验报告材料.zip」和提示词一起发给课件工坊。另有老师的要求、模板或补充数据，也请一并附上。'
+    };
+    const status = {valid: '复制后，请把提示词和资料一起发给 AI。', empty: '请选择生成用途。'};
+
+    function applyPrefill(data) {
+      for (const id of ['course', 'scope']) {
+        const field = byId(id);
+        if (typeof data[id] === 'string') field.value = data[id].slice(0, field.maxLength);
+      }
+      for (const id of ['depth', 'source', 'lab-view']) {
+        const field = byId(id);
+        if (Array.from(field.options).some(option => option.value === data[id])) field.value = data[id];
+      }
+      for (const id of ['lecture', 'lab-record']) {
+        if (typeof data[id] === 'boolean') byId(id).checked = data[id];
+      }
+      if (['A', 'B'].includes(data.reportPreset)) byId('report-preset').value = data.reportPreset;
+      if ([1, 2].includes(data.reportColumns)) byId('report-columns').value = String(data.reportColumns);
+      for (const [id, key] of [['report-venue', 'reportVenue'], ['report-requirements', 'reportRequirements']]) {
+        const field = byId(id);
+        if (typeof data[key] === 'string') field.value = data[key].slice(0, field.maxLength);
+      }
+      if (Object.hasOwn(attachmentTips, data.purpose)) form.elements.purpose.value = data.purpose;
+    }
+
+    function describeSupplement({name, focus, mode}) {
+      const label = name + ' AI 补充练习：' + supplementLabels[mode] + '。';
+      if (mode === 'none') return label + '本次未授权 AI 自编' + name + '。';
+      const variants = mode === 'variants' ? '再为值得反复练的考点增加变式，可换条件、数据或场景。' : '';
+      return label + '我同意本次依据课件自编' + name + '，用于覆盖练习中尚未考到的重点，优先考虑' + focus + '。' + variants;
+    }
+
+    function selectedLabel(id) {
+      return byId(id).selectedOptions[0].textContent;
+    }
+
+    function oneLine(value) {
+      return value.replace(/[\r\n\t\u2028\u2029]+/g, ' ').trim();
+    }
+
+    function buildPrompt(purpose, lecture, questions) {
+      const review = purpose === 'review';
+      const report = purpose === 'report';
+      const lines = [
+        '$courseware-workbench',
+        '',
+        '请调用课件工坊（courseware-workbench）Skill，按以下问卷和随消息提交的附件开始本次制作。',
+        report ? '按末尾 JSON 中的选项，使用随消息提交的实验报告材料制作报告。' :
+          '这是已填写的生成需求。使用末尾 JSON 中的表单选项，结合随消息提交的资料。核对范围和缺项后，只编写课程 JSON，由构建器生成网页，再实际打开复核。',
+        '',
+        '生成用途：' + taskLabels[purpose],
+        '课程或实验名称：' + (oneLine(byId('course').value) || '根据附件确认'),
+        '处理范围：' + (oneLine(byId('scope').value) || '全部已提交的相关资料')
+      ];
+      if (review) {
+        const source = byId('source').value;
+        const includeOriginal = originalPolicy[source].include;
+        let originals = originalPolicy[source].note;
+        if (includeOriginal) {
+          originals += '按实际题型归入客观题或主观题，保留题干和出处。答案缺失或有冲突的题保留供浏览或自评，并标明原因。';
+        } else if (source === 'exclude') {
+          originals = '不要把老师原题及其改写版本加入练习题库。若已授权 AI 自编题，请依据课程内容另外出题。';
+        } else {
+          originals = '本次按没有老师原题处理。只在下方明确授权的题型中自编练习。';
+        }
+        lines.push('速成讲：' + (lecture ? selectedLabel('depth') + '，附考点目录及可定位的资料索引' : '本次不需要'));
+        lines.push(
+          '老师是否提供复习题：' + selectedLabel('source') + '。',
+          '原题收录：' + originals,
+          ...questions.map(describeSupplement)
+        );
+        if (questions.some(question => question.mode !== 'none')) {
+          lines.push('补题数量：先对照课件列出重点和已录入练习的覆盖情况。优先用一道题覆盖一个或多个有实际练习价值的缺口，避免重复题。覆盖充分时可不补。自编题单独标明并附资料出处。');
+        }
+        lines.push(
+          '客观题：只有答案已核对的题参与自动判分和错题本。',
+          '主观题：有主观题时提供本地自动保存和批量批改，根据已读资料编写题库背景并写入课程 JSON。',
+          '',
+          '交付前逐项核对原题录入是否符合本次选择，并按题型列明实际录入的原题数、自编题数、可自动判分题数及补齐的考点。'
+        );
+      } else if (purpose === 'lab') {
+        lines.push(
+          '浏览方式：同时提供全部步骤和逐步指导，打开时显示' + selectedLabel('lab-view') + '。',
+          '实验步骤：按指导书顺序给出操作、参考、预期现象或完成标准，并注明出处。',
+          '结果记录：' + (byId('lab-record').checked ? '每步可保存笔记和附件，自动保存到本地浏览器，并可导出实验报告材料 ZIP。' : '本次不需要结果记录及 ZIP 导出。'),
+          '',
+          '交付前检查步骤顺序、浏览切换及所选记录功能。实验示例与用户实测结果分别标明。'
+        );
+      }
+      if (!report) lines.push('请实际打开生成的网页检查。材料不足的选项请说明缺项和实际完成情况。');
+      const request = {
+        kind: 'courseware-request',
+        schemaVersion: 1,
+        purpose,
+        course: byId('course').value.trim(),
+        scope: byId('scope').value.trim()
+      };
+      if (review) {
+        Object.assign(request, {
+          lecture,
+          depth: lecture ? byId('depth').value : null,
+          source: byId('source').value,
+          supplement: Object.fromEntries(Object.keys(questionKinds).map(id => [id, form.elements[id + '-ai'].value]))
+        });
+      } else if (purpose === 'lab') {
+        request['lab-view'] = byId('lab-view').value;
+        request['lab-record'] = byId('lab-record').checked;
+      } else {
+        request.reportPreset = byId('report-preset').value;
+        request.reportRequirements = byId('report-requirements').value.trim();
+        lines.push('报告版式：' + selectedLabel('report-preset'));
+        if (request.reportPreset === 'B') {
+          const venue = byId('report-venue').value.trim();
+          if (venue) {
+            request.reportVenue = venue;
+            lines.push('期刊格式：按 ' + oneLine(venue) + ' 的官方指南排版。');
+          } else {
+            request.reportColumns = Number(byId('report-columns').value);
+            lines.push('正文排版：' + selectedLabel('report-columns'));
+          }
+        }
+        if (request.reportRequirements) lines.push('老师要求或报告重点：' + oneLine(request.reportRequirements));
+        lines.push(
+          '请读取 ZIP 里的实验记录.json 和相关原始附件。旧版 ZIP 可从每个步骤的结果.md 开始核对。',
+          '保留原始数值、单位和出处，区分实验要求、示例和实际结果。缺少的测量或附件要说明，不补造结果。',
+          request.reportPreset === 'A' ? '交付可编辑的 Word 报告，并实际渲染检查。' : '交付已编译的 PDF 和 LaTeX 源码，并逐页检查。'
+        );
+      }
+      lines.push('', '问卷 JSON', '```json', JSON.stringify(request, null, 2), '```');
+      return lines.join('\n');
+    }
+
+    function update() {
+      const purpose = form.elements.purpose.value;
+      for (const button of purposeShortcuts) {
+        button.setAttribute('aria-pressed', String(button.dataset.requestPurpose === purpose));
+      }
+      const review = purpose === 'review';
+      const lecture = byId('lecture').checked;
+      const source = byId('source').value;
+      byId('review-options').hidden = !review;
+      byId('lab-options').hidden = purpose !== 'lab';
+      byId('report-options').hidden = purpose !== 'report';
+      const research = purpose === 'report' && byId('report-preset').value === 'B';
+      byId('report-columns-field').hidden = !research || Boolean(byId('report-venue').value.trim());
+      byId('report-venue-field').hidden = !research;
+      byId('lecture-options').hidden = !lecture;
+      const questions = Object.entries(questionKinds).map(([id, kind]) => ({
+        ...kind,
+        mode: form.elements[id + '-ai'].value
+      }));
+      byId('original-note').textContent = originalPolicy[source].note;
+      attachments.hidden = !purpose;
+      attachments.textContent = attachmentTips[purpose] || '';
+      let error = purpose ? '' : status.empty;
+      if (purpose === 'report' && !byId('report-preset').value) error = '请选择实验报告版式。';
+      if (review && !originalPolicy[source].include && !lecture && questions.every(question => question.mode === 'none')) {
+        error = '请开启速成讲，或选择一种 AI 补题方式。';
+      }
+      preview.value = error ? '' : buildPrompt(purpose, lecture, questions);
+      copyButton.disabled = Boolean(error);
+      feedback.textContent = error || status.valid;
+    }
+
+    copyButton.addEventListener('click', async () => {
+      const text = preview.value;
+      if (!text) return;
+      try {
+        await navigator.clipboard.writeText(text);
+      } catch {
+        if (text !== preview.value) return;
+        preview.focus();
+        preview.select();
+        feedback.textContent = '请复制已选中的提示词，再把它和资料一起发给 AI。';
+        return;
+      }
+      if (text === preview.value) feedback.textContent = '已复制。请粘贴到 AI 对话，并附上对应资料。';
+    });
+    form.addEventListener('input', update);
+    form.addEventListener('change', update);
+    form.addEventListener('submit', event => event.preventDefault());
+    for (const button of purposeShortcuts) {
+      button.addEventListener('click', () => {
+        form.elements.purpose.value = button.dataset.requestPurpose;
+        update();
+      });
+    }
+    const initial = byId('request-data').textContent.trim();
+    applyPrefill(JSON.parse(initial));
+    update();
+  </script>
+  <script>/* BUILD:NAVSCRIPT */</script>
+</body>
+</html>

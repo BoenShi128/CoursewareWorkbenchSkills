@@ -1,0 +1,38 @@
+<!-- AI_INPUT: 写 work/lab.json，经构建器写入外壳的 #page-data。
+     title 对应课程标题；experiments[] 定义实验和记录表；steps[] 定义各实验的有序步骤。
+     每步使用 title、goal、action、observe、record、screenshot、sourceRefs。
+     visuals[] 和 codeBlocks[] 用 ownerId 绑定到步骤编号。 -->
+<div class="workbench-banner-frame">
+<section class="lab-page-head workbench-banner" id="lab-page-head">
+  <div class="workbench-banner-copy">
+    <p class="workbench-banner-title">实验指导</p>
+    <h1 class="workbench-banner-description" id="course-title"></h1>
+  </div>
+  <div id="lab-page-tools" class="lab-page-tools">
+    <div class="lab-progress">
+      <span>实验进度</span><span id="lab-total" aria-live="polite"></span>
+      <progress id="lab-progress" aria-label="实验完成进度"></progress>
+    </div>
+    <a id="lab-next" class="btn" hidden></a>
+    <button class="btn lab-mobile-nav" id="lab-nav-open" type="button" aria-haspopup="dialog">实验步骤</button>
+  </div>
+</section>
+</div>
+<div class="shell study-layout">
+<aside class="lab-rail"><p class="rail-rule">实验步骤</p><nav id="course-nav" aria-label="实验步骤"></nav></aside>
+<main id="main" tabindex="-1">
+<dialog id="lab-nav-sheet" aria-labelledby="lab-nav-title"><div class="row-split"><h2 id="lab-nav-title">实验步骤</h2><button class="btn" id="lab-nav-close" type="button">关闭</button></div><nav id="lab-mobile-steps" aria-label="实验步骤"></nav></dialog>
+<p id="storage-notice" class="note warn" role="status" hidden></p>
+<!-- AI_RENDER: lab.js 使用同一份 experiments[] 生成 #course-nav 步骤导航和 #lab-content 正文。 -->
+<div id="lab-content" class="stack lab-browse" data-view="lab"></div>
+<!-- RUNTIME: 用户的结果笔记、附件和 ZIP 下载由浏览器运行时生成。 -->
+<section id="lab-export" class="plate pad stack lab-export">
+  <h2>实验报告材料</h2>
+  <p>先下载报告材料 ZIP，再打开报告需求页选择版式。复制提示词，把它和 ZIP 一起发给课件工坊。</p>
+  <div class="actions">
+    <button type="button" class="btn primary" id="lab-download">下载报告材料（ZIP）</button>
+    <button type="button" class="btn" id="lab-report-request">下载报告需求页</button>
+  </div>
+  <p id="lab-download-status" role="status" hidden></p>
+</section>
+</main></div>

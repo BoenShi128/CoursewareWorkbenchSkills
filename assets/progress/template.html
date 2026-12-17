@@ -1,0 +1,55 @@
+<!-- DATA_RENDER: progress.js reads the task state from #page-data and updates these sections. -->
+<div class="workbench-banner-frame">
+  <header class="workbench-banner">
+    <div class="workbench-banner-copy">
+      <p class="workbench-banner-title">任务进度</p>
+      <h1 class="workbench-banner-description" id="job-title"></h1>
+    </div>
+  </header>
+</div>
+
+<main class="progress-shell" id="main" tabindex="-1">
+  <section class="plate pad job-overview" aria-label="当前任务">
+    <div class="job-current">
+      <div class="job-current-heading"><h2 id="job-current-stage">当前任务</h2><span id="job-state" class="tag"></span></div>
+      <p class="muted small" id="job-update"></p>
+      <div class="job-meter">
+        <span id="job-total"></span>
+        <progress id="job-meter" aria-labelledby="job-total" max="1" value="0"></progress>
+      </div>
+    </div>
+    <div class="job-connection">
+      <!-- BUILD:CHANNEL -->
+      <p class="muted small" id="job-link" role="status"></p>
+      <a id="job-other-view" class="btn" hidden></a>
+    </div>
+  </section>
+
+  <div class="progress-grid">
+    <section class="plate pad stack" id="stages" aria-labelledby="stages-title">
+      <h2 id="stages-title">任务阶段</h2>
+      <ol id="job-stages" class="plain stack"></ol>
+    </section>
+    <aside class="stack">
+      <section id="job-input-panel" class="plate pad stack" hidden>
+        <h2>需要你补充</h2>
+        <ul id="job-inputs"></ul>
+      </section>
+      <section class="plate pad stack" id="activity" aria-labelledby="activity-title">
+        <h2 id="activity-title">进展记录</h2>
+        <ul id="job-events" class="plain stack"></ul>
+      </section>
+    </aside>
+  </div>
+
+  <div class="job-artifacts" id="artifacts">
+    <section class="plate pad stack">
+      <h2>预览小样</h2>
+      <div id="job-previews" class="tile-grid"></div>
+    </section>
+    <section class="plate pad stack">
+      <h2>最终交付</h2>
+      <div id="job-outputs" class="tile-grid"></div>
+    </section>
+  </div>
+</main>

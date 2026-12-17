@@ -1,0 +1,114 @@
+\documentclass[UTF8,fontset=fandol,zihao=5,a4paper,twocolumn]{ctexart}
+\usepackage[left=18mm,right=18mm,top=20mm,bottom=20mm,columnsep=7mm]{geometry}
+\usepackage{amsmath,booktabs,array,siunitx,caption}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\usepackage[hidelinks]{hyperref}
+\captionsetup{font=small,labelfont=bf,labelsep=quad,justification=raggedright,singlelinecheck=false}
+\captionsetup[table]{position=top}
+\captionsetup[figure]{position=bottom}
+\ctexset{section={format=\bfseries\large,beforeskip=1.2ex,afterskip=.75ex}}
+\sisetup{table-number-alignment=center,group-digits=false}
+\newcommand{\tabnote}[1]{\par\vspace{4pt}{\small\raggedright #1\par}}
+\newcommand{\samplemark}{\textbf{版式样张｜合成数据，不作为实验结论}}
+\renewcommand{\topfraction}{.88}
+\renewcommand{\dbltopfraction}{.88}
+\renewcommand{\textfraction}{.08}
+\renewcommand{\dblfloatpagefraction}{.72}
+\setlength{\dbltextfloatsep}{12pt plus 2pt minus 2pt}
+\setlength{\dblfloatsep}{16pt plus 2pt minus 2pt}
+\begin{document}
+\pagestyle{plain}
+\twocolumn[{%
+  \centering
+  {\LARGE\bfseries 迭代优化实验报告\par}
+  \vspace{6pt}{\large 工程科研双栏版式样张\par}
+  % 正式件：用已确认的作者、单位替换样张说明；缺失则省略。不得虚构。
+  \vspace{5pt}{\small\samplemark\par}
+  \vspace{15pt}
+}]
+% 此处已经进入双栏流；摘要、关键词和引言按正常阅读顺序排版。
+{\centering\large\bfseries 摘要\par}
+\vspace{4pt}
+\noindent 本样张用于确认题名区、正文、表格与图件的排版。以两种优化设置为例，单栏列出试验配置，跨栏逐组对照起点、步长、迭代数和最终目标值。曲线和表格均为排版用合成数据，没有对应的实验运行；正文不据此判断哪种方法更好。\par
+\vspace{5pt}\noindent\textbf{关键词}\quad 迭代优化；实验记录；双栏排版\par
+\section{引言}
+优化实验的结果只有和运行条件放在一起才容易解释。正文先交代比较对象与约束，再列出观测量和结果。本文用两个合成记录示范这些信息放在哪一栏，不借示例数值验证算法，也不模拟期刊刊头或发表信息。
+
+\section{材料与方法}
+\textbf{记录口径。} 每组记录一个编号、起点、步长、实际迭代次数及最终目标值。样张以迭代序号 $k$ 作横轴，以目标函数 $f(\mathbf{x}_k)$ 的值作纵轴。迭代次数单位为次；此处目标函数值无量纲，不从图线读出额外精度。
+
+\textbf{停止判据。} 真实报告需写清测试的位置、阈值与实际终止原因。例如可用梯度范数判据
+\begin{equation}
+  \lVert\nabla f(\mathbf{x}_k)\rVert_2 < \varepsilon .
+  \label{eq:stop}
+\end{equation}
+式~\eqref{eq:stop} 中，$\mathbf{x}_k$ 是第 $k$ 次迭代的位置，$\varepsilon$ 是预设阈值。样张只排公式，不表示两条示意曲线曾运行到该阈值，亦不把迭代上限当作实际次数。
+
+\begin{table}[htbp]
+  \centering
+  \caption{示例设置与记录上限（单栏）}\label{tab:setup}
+  \small
+  \begin{tabular*}{\columnwidth}{@{\extracolsep{\fill}}l S[table-format=1.3] S[table-format=3.0]@{}}
+  \toprule
+  设置 & {初始步长} & {上限（次）}\\
+  \midrule
+  固定步长 & 0.010 & 100\\
+  可变步长 & 0.005 & 120\\
+  \bottomrule
+  \end{tabular*}
+  \tabnote{注：设置用于检验列宽，不代表实际运行参数。}
+\end{table}
+
+表~\ref{tab:setup} 只列运行前能确定的设置。最终目标值、终止原因等运行后得到的信息放在结果表。如果一项数据缺失，保留缺失标记并说明原因，不填 0 代替。
+
+\newpage
+\section{结果}
+表~\ref{tab:results} 把设置与结果放在同一行，便于按组号回查。分别列 $x_0$ 和 $y_0$，不把坐标塞进一个文本单元格。初始和末次目标值使用不同的列；同列数字按小数点对齐，末次值留三位小数供版式检查。
+
+图~\ref{fig:iterations} 分两面展示同一种指标，统一横纵轴范围。分面通过（a）、（b）和线型区分，不只靠颜色。图中标记表示明确列出的示例点，线只连接这些点，不表示已获得中间采样。
+
+\begin{table*}[t]
+  \centering
+  \caption{逐组记录与最终目标值（跨栏）}\label{tab:results}
+  \small
+  \begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}ll S[table-format=-1.2] S[table-format=1.2] S[table-format=1.3] S[table-format=3.0] S[table-format=1.2] S[table-format=1.3]l@{}}
+  \toprule
+  组号 & 设置 & {$x_0$} & {$y_0$} & {初始步长} & {实际迭代（次）} & {初始目标值} & {最终目标值} & {终止标记}\\
+  \midrule
+  L01 & 固定步长 & -1.00 & 0.00 & 0.010 & 100 & 4.20 & 0.480 & 达示例上限\\
+  L02 & 可变步长 & -0.75 & 0.25 & 0.005 &  80 & 3.60 & 0.315 & 示例中止\\
+  \bottomrule
+  \end{tabular*}
+  \tabnote{注：表内数字均为合成数据；目标值无量纲。两组起点不同，不用于推断步长的单独影响。}
+\end{table*}
+
+\begin{figure*}[t]
+  \centering
+  \pgfplotsset{sampleaxis/.style={width=.94\linewidth,height=53mm,xmin=0,xmax=100,ymin=0,ymax=4.6,
+    xlabel={迭代次数（次）},ylabel={目标函数值（无量纲）},xtick={0,20,40,60,80,100},ytick={0,1,2,3,4},
+    axis line style={black!65}, tick label style={font=\small},label style={font=\small},
+    ymajorgrids,grid style={black!13},tick align=outside}}
+  \begin{minipage}[t]{.48\textwidth}\centering
+    \begin{tikzpicture}\begin{axis}[sampleaxis]
+      \addplot[black,thick,mark=*] coordinates {(0,4.20) (20,2.64) (40,1.60) (60,1.02) (80,0.65) (100,0.480)};
+    \end{axis}\end{tikzpicture}\par\small (a) L01：固定步长
+  \end{minipage}\hfill
+  \begin{minipage}[t]{.48\textwidth}\centering
+    \begin{tikzpicture}\begin{axis}[sampleaxis]
+      \addplot[black,thick,dashed,mark=square*] coordinates {(0,3.60) (20,2.05) (40,1.14) (60,0.64) (80,0.315)};
+    \end{axis}\end{tikzpicture}\par\small (b) L02：可变步长
+  \end{minipage}
+  \caption{两组迭代过程（跨栏分面）。两图使用相同的轴范围；标记表示合成示例点，连线仅用于对照变化。}\label{fig:iterations}
+\end{figure*}
+\newpage
+\section{讨论}
+一条曲线不能代表方法在不同初值下的稳定性。正式实验如有重复运行，应列出次数、统计量和离散程度的定义；没有重复则只写逐组结果，不画误差带。两组若同时改变起点和步长，也不能把差异单独归因于步长。
+
+过长的逐迭代数据保留在附表或 CSV，正文只列比较所需字段。需要读者横向核对而单栏放不下时，宁可跨栏，也不把表格缩成截图或缩小到难读的字号。
+
+\newpage
+\section{结论}
+本样张只确认信息和版面的对应关系：配置用单栏表，多字段结果用跨栏表，统一量纲的曲线用并排分面。正式报告中的表、图和结论都须另从核对后的原始记录生成。
+
+\end{document}
